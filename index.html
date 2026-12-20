@@ -56,7 +56,13 @@
             <!-- 상단 유틸리티 버튼 -->
             <div class="flex items-center gap-2 flex-wrap">
                 <button id="btn-sample" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition-smooth cursor-pointer">
-                    예시 불러오기 (쏘렌토 HEV)
+                    예시 불러오기 (견적서 쏘렌토 HEV)
+                </button>
+                <button id="btn-download" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-smooth cursor-pointer flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                    </svg>
+                    HTML 다운로드
                 </button>
                 <button id="btn-copy" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-smooth cursor-pointer flex items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -118,9 +124,9 @@
                 <!-- 4칸 요약 지표 -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
-                        <div class="text-[11px] text-slate-300 mb-1">신차 총 구매비용</div>
+                        <div class="text-[11px] text-slate-300 mb-1">초기 납부 금액 (⑥+⑦)</div>
                         <div id="dash-new-total" class="text-base sm:text-lg font-bold tabular-nums text-blue-300">0원</div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">실 차값 + 취등록세 + 부대비용</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">결제 금액 + 취등록세 + 부대비용</div>
                     </div>
                     <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
                         <div class="text-[11px] text-slate-300 mb-1">예상 추가 세금·건보료</div>
@@ -135,7 +141,7 @@
                     <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
                         <div class="text-[11px] text-slate-300 mb-1">취등록세 (자동 계산)</div>
                         <div id="dash-reg-tax" class="text-base sm:text-lg font-bold tabular-nums text-indigo-200">0원</div>
-                        <div id="dash-reg-tax-desc" class="text-[10px] text-slate-400 mt-0.5">실 구매 차값 기준 7%</div>
+                        <div id="dash-reg-tax-desc" class="text-[10px] text-slate-400 mt-0.5">결제액(VAT제외) 기준 7%</div>
                     </div>
                 </div>
             </div>
@@ -206,23 +212,60 @@
                 </div>
 
                 <div class="p-5 space-y-5">
-                    <!-- 신차 정상가 -->
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <label for="new-list-price" class="text-sm font-semibold text-slate-700">신차 정상가 (출고가 기준)</label>
-                            <span id="new-list-price-kr" class="text-xs font-semibold text-blue-600">0원</span>
+                    <!-- ① 차량 가격 세부 구성 (기본가 + 옵션가 + 컬러) -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-slate-800">① 차량 가격 (출고가 기준)</span>
+                            <div class="text-right">
+                                <span id="new-list-price-display" class="text-base font-extrabold text-blue-700 tabular-nums">0원</span>
+                                <span id="new-list-price-kr" class="block text-[11px] font-semibold text-blue-600">0원</span>
+                            </div>
                         </div>
-                        <div class="relative">
-                            <input type="text" id="new-list-price" inputmode="numeric" placeholder="예: 53,010,000"
-                                class="money-input w-full pl-4 pr-10 py-2.5 text-right text-lg font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none tabular-nums">
-                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div class="space-y-1">
+                                <label for="new-base-price" class="text-xs font-semibold text-slate-600">기본 차량가</label>
+                                <div class="relative">
+                                    <input type="text" id="new-base-price" inputmode="numeric" placeholder="예: 47,700,000"
+                                        class="money-input w-full pl-3 pr-7 py-2 text-right text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg focus:border-blue-500 outline-none tabular-nums">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">원</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label for="new-option-price" class="text-xs font-semibold text-slate-600">선택 옵션가</label>
+                                <div class="relative">
+                                    <input type="text" id="new-option-price" inputmode="numeric" placeholder="예: 5,310,000"
+                                        class="money-input w-full pl-3 pr-7 py-2 text-right text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg focus:border-blue-500 outline-none tabular-nums">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">원</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label for="new-color-price" class="text-xs font-semibold text-slate-600">컬러 추가금</label>
+                                <div class="relative">
+                                    <input type="text" id="new-color-price" inputmode="numeric" placeholder="0"
+                                        class="money-input w-full pl-3 pr-7 py-2 text-right text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg focus:border-blue-500 outline-none tabular-nums">
+                                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">원</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- 임직원 할인율(%) & 할인 금액 -->
+                    <!-- ② 탁송료 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <label for="new-delivery-fee" class="text-sm font-bold text-slate-800">② 탁송료</label>
+                            <span id="new-delivery-fee-kr" class="block text-[11px] text-slate-500">0원</span>
+                        </div>
+                        <div class="relative sm:w-52">
+                            <input type="text" id="new-delivery-fee" inputmode="numeric" placeholder="0"
+                                class="money-input w-full pl-3 pr-8 py-2 text-right text-sm font-bold text-slate-800 bg-white border border-slate-200 rounded-lg focus:border-blue-500 outline-none tabular-nums">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">원</span>
+                        </div>
+                    </div>
+
+                    <!-- ③ 구매 혜택 (임직원 할인율 % & 할인 금액) -->
                     <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-indigo-900">임직원 할인 설정</span>
+                            <span class="text-sm font-bold text-indigo-900">③ 구매 혜택 (임직원 할인)</span>
                             <span class="text-[11px] font-medium text-indigo-600">할인율(%) 또는 금액 직접 수정 가능</span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -246,14 +289,71 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- 실 구매 차값 표시 -->
-                        <div class="pt-2.5 border-t border-indigo-200/70 flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-700">실 구매 차값 (정상가 - 할인액)</span>
-                            <div class="text-right">
-                                <span id="new-real-price" class="text-base font-extrabold text-slate-900 tabular-nums">0원</span>
-                                <span id="new-real-price-kr" class="block text-[11px] text-slate-500"></span>
+                    <!-- ④ 감면 항목 (새로 추가) -->
+                    <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-sm font-bold text-emerald-900">④ 감면 (개별소비세·교육세 등)</span>
+                                <span id="new-tax-reduction-kr" class="ml-2 text-[11px] font-semibold text-emerald-700">0원</span>
                             </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" class="reduction-preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition-smooth cursor-pointer bg-white text-slate-600 border-emerald-200 hover:bg-emerald-100" data-amount="0">0원</button>
+                                <button type="button" class="reduction-preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition-smooth cursor-pointer bg-emerald-600 text-white border-emerald-600" data-amount="1001000">1,001,000원</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-6 space-y-1">
+                                <label for="new-tax-reduction" class="text-xs font-semibold text-slate-600">감면 금액 (-)</label>
+                                <div class="relative">
+                                    <input type="text" id="new-tax-reduction" inputmode="numeric" placeholder="예: 1,001,000"
+                                        class="money-input w-full pl-3 pr-8 py-2 text-right text-sm font-bold text-emerald-700 bg-white border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-200 outline-none tabular-nums">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">원</span>
+                                </div>
+                            </div>
+                            <div class="sm:col-span-6 space-y-1">
+                                <label for="new-tax-reduction-memo" class="text-xs font-semibold text-slate-600">감면 메모</label>
+                                <input type="text" id="new-tax-reduction-memo" placeholder="예: 하이브리드 세제혜택 감면"
+                                    class="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-200 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ⑤ EV 보조금 (정부 / 지자체 / 기타) -->
+                    <div class="p-4 rounded-xl bg-teal-50/50 border border-teal-100 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-teal-900">⑤ EV 보조금</span>
+                            <span id="ev-subsidy-total-kr" class="text-xs font-bold text-teal-700">0원</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="space-y-1">
+                                <label for="ev-gov" class="text-[11px] font-semibold text-slate-600">정부</label>
+                                <input type="text" id="ev-gov" inputmode="numeric" placeholder="0"
+                                    class="money-input w-full px-2.5 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-teal-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="ev-local" class="text-[11px] font-semibold text-slate-600">지자체</label>
+                                <input type="text" id="ev-local" inputmode="numeric" placeholder="0"
+                                    class="money-input w-full px-2.5 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-teal-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="ev-etc" class="text-[11px] font-semibold text-slate-600">기타</label>
+                                <input type="text" id="ev-etc" inputmode="numeric" placeholder="0"
+                                    class="money-input w-full px-2.5 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-teal-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ⑥ 결제 금액 / 인도금 요약 바 -->
+                    <div class="p-4 rounded-xl bg-slate-800 text-white flex items-center justify-between">
+                        <div>
+                            <div class="text-sm font-bold">⑥ 결제 금액 / 인도금</div>
+                            <div class="text-[11px] text-slate-300">① 차량가 + ② 탁송 - ③ 할인 - ④ 감면 - ⑤ 보조금</div>
+                        </div>
+                        <div class="text-right">
+                            <div id="new-real-price" class="text-xl font-extrabold text-white tabular-nums">0원</div>
+                            <div id="new-real-price-kr" class="text-[11px] text-indigo-200"></div>
                         </div>
                     </div>
 
@@ -261,13 +361,16 @@
                     <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-sm font-bold text-blue-900">취등록세율 (%)</span>
-                            <!-- 계산 기준 토글 -->
-                            <div class="inline-flex rounded-lg bg-white border border-blue-200 p-0.5 text-[11px] font-semibold">
-                                <button type="button" id="basis-real" class="tax-basis-btn px-2.5 py-1 rounded-md bg-blue-600 text-white transition-smooth cursor-pointer" data-basis="real">
-                                    실 구매 차값 기준
+                            <!-- 계산 기준 3종 토글 -->
+                            <div class="inline-flex flex-wrap rounded-lg bg-white border border-blue-200 p-0.5 text-[11px] font-semibold gap-0.5">
+                                <button type="button" class="tax-basis-btn px-2 py-1 rounded-md bg-blue-600 text-white transition-smooth cursor-pointer" data-basis="real_ex_vat">
+                                    결제액(VAT제외 /1.1)
                                 </button>
-                                <button type="button" id="basis-list" class="tax-basis-btn px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-50 transition-smooth cursor-pointer" data-basis="list">
-                                    정상가 기준
+                                <button type="button" class="tax-basis-btn px-2 py-1 rounded-md text-slate-600 hover:bg-slate-50 transition-smooth cursor-pointer" data-basis="real">
+                                    결제액(VAT포함)
+                                </button>
+                                <button type="button" class="tax-basis-btn px-2 py-1 rounded-md text-slate-600 hover:bg-slate-50 transition-smooth cursor-pointer" data-basis="list">
+                                    정상 차량가
                                 </button>
                             </div>
                         </div>
@@ -289,7 +392,7 @@
                         </div>
 
                         <div class="pt-2 border-t border-blue-200/70 flex items-center justify-between">
-                            <span class="text-xs font-medium text-slate-600">계산된 취등록세 (<span id="reg-tax-basis-label">실 구매 차값</span> 기준)</span>
+                            <span class="text-xs font-medium text-slate-600">계산된 취등록세 (<span id="reg-tax-basis-label">결제액 VAT제외</span> 기준)</span>
                             <div class="text-right">
                                 <span id="reg-tax-amount" class="text-base font-extrabold text-blue-700 tabular-nums">0원</span>
                                 <span id="reg-tax-amount-kr" class="block text-[11px] text-blue-600/80"></span>
@@ -297,24 +400,50 @@
                         </div>
                     </div>
 
-                    <!-- 부대비용 -->
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <label for="new-extra-cost" class="text-sm font-semibold text-slate-700">부대비용 (공채·번호판·탁송·썬팅 등)</label>
-                            <span id="new-extra-cost-kr" class="text-xs font-medium text-slate-500">0원</span>
+                    <!-- ⑦ 등록/부대비용 세부 입력 -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-slate-800">⑦ 등록/부대비용 (취등록세 제외)</span>
+                            <span id="new-extra-cost-kr" class="text-xs font-bold text-slate-700">46,900원</span>
                         </div>
-                        <div class="relative">
-                            <input type="text" id="new-extra-cost" inputmode="numeric" placeholder="0"
-                                class="money-input w-full pl-4 pr-10 py-2.5 text-right text-base font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none tabular-nums">
-                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div class="space-y-1">
+                                <label for="fee-bond" class="text-[11px] font-semibold text-slate-600">공채할인액</label>
+                                <input type="text" id="fee-bond" inputmode="numeric" value="0"
+                                    class="money-input w-full px-2 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="fee-plate" class="text-[11px] font-semibold text-slate-600">번호판금액</label>
+                                <input type="text" id="fee-plate" inputmode="numeric" value="43,000"
+                                    class="money-input w-full px-2 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="fee-stamp" class="text-[11px] font-semibold text-slate-600">증지대</label>
+                                <input type="text" id="fee-stamp" inputmode="numeric" value="2,000"
+                                    class="money-input w-full px-2 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="fee-ins" class="text-[11px] font-semibold text-slate-600">의무보험·기타</label>
+                                <input type="text" id="fee-ins" inputmode="numeric" value="1,900"
+                                    class="money-input w-full px-2 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="fee-agency" class="text-[11px] font-semibold text-slate-600">대행 수수료</label>
+                                <input type="text" id="fee-agency" inputmode="numeric" value="0"
+                                    class="money-input w-full px-2 py-1.5 text-right text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-lg outline-none tabular-nums">
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+                            <span class="font-semibold text-slate-600">취등록세 포함 총 등록/부대비용</span>
+                            <span id="reg-and-extra-total" class="font-extrabold text-slate-900 tabular-nums">0원</span>
                         </div>
                     </div>
 
-                    <!-- 신차 총 구매비용 합계 -->
+                    <!-- 초기 납부 금액 (⑥ + ⑦) 합계 -->
                     <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
                         <div>
-                            <div class="text-sm font-bold text-slate-800">신차 총 구매비용</div>
-                            <div class="text-[11px] text-slate-500">실 구매 차값 + 취등록세 + 부대비용</div>
+                            <div class="text-sm font-bold text-slate-800">초기 납부 금액 (⑥ + ⑦)</div>
+                            <div class="text-[11px] text-slate-500">결제 금액(인도금) + 취등록세 + 등록/부대비용</div>
                         </div>
                         <div class="text-right">
                             <div id="new-total-cost" class="text-xl sm:text-2xl font-extrabold text-blue-600 tabular-nums">0원</div>
@@ -460,12 +589,24 @@
             excludeUsed: false,
             usedSellPrice: 0,
             usedDebt: 0,
-            newListPrice: 0,
+            newBasePrice: 0,
+            newOptionPrice: 0,
+            newColorPrice: 0,
+            newDeliveryFee: 0,
             empDiscountRate: 30,
             empDiscountAmount: 0,
+            newTaxReduction: 0,
+            newTaxReductionMemo: '',
+            evGov: 0,
+            evLocal: 0,
+            evEtc: 0,
             regTaxRate: 7,
-            regTaxBasis: 'real', // 'real' | 'list'
-            newExtraCost: 0,
+            regTaxBasis: 'real_ex_vat', // 'real_ex_vat' | 'real' | 'list'
+            feeBond: 0,
+            feePlate: 43000,
+            feeStamp: 2000,
+            feeIns: 1900,
+            feeAgency: 0,
             taxBracket: '24', // '15' | '24' | '35' | '38' | 'custom'
             includeHealthIns: true,
             customCombinedRate: 30.4
@@ -518,18 +659,30 @@
             // 1. 중고차 계산
             const usedNet = state.excludeUsed ? 0 : (state.usedSellPrice - state.usedDebt);
 
-            // 2. 신차 및 임직원 할인 계산
-            const realPrice = Math.max(0, state.newListPrice - state.empDiscountAmount);
+            // 2. 신차 차량가 및 결제 금액(인도금) 계산
+            const listPrice = state.newBasePrice + state.newOptionPrice + state.newColorPrice;
+            const evTotal = state.evGov + state.evLocal + state.evEtc;
+            const realPrice = Math.max(0, listPrice + state.newDeliveryFee - state.empDiscountAmount - state.newTaxReduction - evTotal);
 
             // 3. 취등록세 계산
-            const regTaxBase = state.regTaxBasis === 'real' ? realPrice : state.newListPrice;
+            let regTaxBase = realPrice;
+            let basisLabel = '결제액 VAT포함';
+            if (state.regTaxBasis === 'real_ex_vat') {
+                regTaxBase = realPrice / 1.1;
+                basisLabel = '결제액 VAT제외(/1.1)';
+            } else if (state.regTaxBasis === 'list') {
+                regTaxBase = listPrice;
+                basisLabel = '정상 차량가';
+            }
             const regTaxAmount = Math.round(regTaxBase * (state.regTaxRate / 100));
 
-            // 4. 신차 총 구매비용
-            const newTotalCost = realPrice + regTaxAmount + state.newExtraCost;
+            // 4. 등록/부대비용 및 초기 납부 금액 (⑥ + ⑦)
+            const extraCost = state.feeBond + state.feePlate + state.feeStamp + state.feeIns + state.feeAgency;
+            const regAndExtraTotal = regTaxAmount + extraCost;
+            const newTotalCost = realPrice + regAndExtraTotal;
 
             // 5. 임직원 할인 비과세 한도 및 과세 계산
-            const exemptLimit = Math.max(Math.round(state.newListPrice * 0.2), 2400000);
+            const exemptLimit = Math.max(Math.round(listPrice * 0.2), 2400000);
             const taxableIncome = Math.max(0, state.empDiscountAmount - exemptLimit);
 
             let combinedRate = 0;
@@ -555,7 +708,6 @@
             const netBenefit = state.empDiscountAmount - taxBurden;
 
             // ===== DOM 업데이트 =====
-            // 모드 전환 레이아웃 반영
             const usedSection = document.getElementById('used-section');
             const newSection = document.getElementById('new-section');
             const dashUsedCard = document.getElementById('dash-used-card');
@@ -566,13 +718,13 @@
                 newSection.classList.remove('lg:col-span-7');
                 newSection.classList.add('lg:col-span-10', 'lg:col-start-2');
                 dashUsedCard.classList.add('opacity-40');
-                dashModeDesc.textContent = '신차만 계산 모드: 신차 총 구매비용 + 추가 세금·건보료 (중고차 제외)';
+                dashModeDesc.textContent = '신차 단독 모드: 초기 납부 금액(⑥+⑦) + 추가 세금·건보료 (중고차 제외)';
             } else {
                 usedSection.classList.remove('hidden');
                 newSection.classList.remove('lg:col-span-10', 'lg:col-start-2');
                 newSection.classList.add('lg:col-span-7');
                 dashUsedCard.classList.remove('opacity-40');
-                dashModeDesc.textContent = '통합 정산 모드: 신차 총 구매비용 + 추가 세금·건보료 - 중고차 순수 회수 금액';
+                dashModeDesc.textContent = '통합 정산 모드: 초기 납부 금액(⑥+⑦) + 추가 세금·건보료 - 중고차 순수 회수 금액';
             }
 
             // 상단 대시보드
@@ -584,7 +736,7 @@
             document.getElementById('dash-tax-burden').textContent = `+${formatWon(taxBurden)}`;
             document.getElementById('dash-used-net').textContent = state.excludeUsed ? '제외됨' : `-${formatWon(usedNet)}`;
             document.getElementById('dash-reg-tax').textContent = formatWon(regTaxAmount);
-            document.getElementById('dash-reg-tax-desc').textContent = `${state.regTaxBasis === 'real' ? '실 구매 차값' : '정상가'} 기준 ${state.regTaxRate}%`;
+            document.getElementById('dash-reg-tax-desc').textContent = `${basisLabel} ${state.regTaxRate}%`;
 
             // 중고차 카드
             document.getElementById('used-sell-price-kr').textContent = formatKoreanAmount(state.usedSellPrice) || '0원';
@@ -593,14 +745,19 @@
             document.getElementById('used-net-amount-kr').textContent = formatKoreanAmount(Math.max(0, state.usedSellPrice - state.usedDebt));
 
             // 신차 카드
-            document.getElementById('new-list-price-kr').textContent = formatKoreanAmount(state.newListPrice) || '0원';
+            document.getElementById('new-list-price-display').textContent = formatWon(listPrice);
+            document.getElementById('new-list-price-kr').textContent = formatKoreanAmount(listPrice) || '0원';
+            document.getElementById('new-delivery-fee-kr').textContent = formatKoreanAmount(state.newDeliveryFee) || '0원';
             document.getElementById('emp-discount-amount-kr').textContent = formatKoreanAmount(state.empDiscountAmount) || '0원';
+            document.getElementById('new-tax-reduction-kr').textContent = formatKoreanAmount(state.newTaxReduction) || '0원';
+            document.getElementById('ev-subsidy-total-kr').textContent = formatWon(evTotal);
             document.getElementById('new-real-price').textContent = formatWon(realPrice);
             document.getElementById('new-real-price-kr').textContent = formatKoreanAmount(realPrice);
-            document.getElementById('reg-tax-basis-label').textContent = state.regTaxBasis === 'real' ? '실 구매 차값' : '정상가';
+            document.getElementById('reg-tax-basis-label').textContent = basisLabel;
             document.getElementById('reg-tax-amount').textContent = formatWon(regTaxAmount);
             document.getElementById('reg-tax-amount-kr').textContent = formatKoreanAmount(regTaxAmount);
-            document.getElementById('new-extra-cost-kr').textContent = formatKoreanAmount(state.newExtraCost) || '0원';
+            document.getElementById('new-extra-cost-kr').textContent = formatWon(extraCost);
+            document.getElementById('reg-and-extra-total').textContent = formatWon(regAndExtraTotal);
             document.getElementById('new-total-cost').textContent = formatWon(newTotalCost);
             document.getElementById('new-total-cost-kr').textContent = formatKoreanAmount(newTotalCost);
 
@@ -617,14 +774,19 @@
             // 결과 복사 텍스트용 저장
             window.__latestSummary = {
                 excludeUsed: state.excludeUsed,
-                newListPrice: state.newListPrice,
+                listPrice,
+                newDeliveryFee: state.newDeliveryFee,
                 empDiscountRate: state.empDiscountRate,
                 empDiscountAmount: state.empDiscountAmount,
+                newTaxReduction: state.newTaxReduction,
+                newTaxReductionMemo: state.newTaxReductionMemo,
+                evTotal,
                 realPrice,
                 regTaxRate: state.regTaxRate,
-                regTaxBasis: state.regTaxBasis,
+                basisLabel,
                 regTaxAmount,
-                newExtraCost: state.newExtraCost,
+                extraCost,
+                regAndExtraTotal,
                 newTotalCost,
                 exemptLimit,
                 taxableIncome,
@@ -640,12 +802,21 @@
          * 프리셋 및 라디오 스타일 동기화
          */
         function syncButtonStyles() {
+            // 감면 프리셋 버튼
+            document.querySelectorAll('.reduction-preset-btn').forEach(btn => {
+                if (parseInt(btn.dataset.amount, 10) === state.newTaxReduction) {
+                    btn.className = 'reduction-preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition-smooth cursor-pointer bg-emerald-600 text-white border-emerald-600';
+                } else {
+                    btn.className = 'reduction-preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition-smooth cursor-pointer bg-white text-slate-600 border-emerald-200 hover:bg-emerald-100';
+                }
+            });
+
             // 취등록세 기준 버튼
             document.querySelectorAll('.tax-basis-btn').forEach(btn => {
                 if (btn.dataset.basis === state.regTaxBasis) {
-                    btn.className = 'tax-basis-btn px-2.5 py-1 rounded-md bg-blue-600 text-white transition-smooth cursor-pointer';
+                    btn.className = 'tax-basis-btn px-2 py-1 rounded-md bg-blue-600 text-white transition-smooth cursor-pointer';
                 } else {
-                    btn.className = 'tax-basis-btn px-2.5 py-1 rounded-md text-slate-600 hover:bg-slate-50 transition-smooth cursor-pointer';
+                    btn.className = 'tax-basis-btn px-2 py-1 rounded-md text-slate-600 hover:bg-slate-50 transition-smooth cursor-pointer';
                 }
             });
 
@@ -678,11 +849,23 @@
             document.getElementById('toggle-exclude-used').checked = state.excludeUsed;
             document.getElementById('used-sell-price').value = state.usedSellPrice ? formatNum(state.usedSellPrice) : '';
             document.getElementById('used-debt').value = state.usedDebt ? formatNum(state.usedDebt) : '';
-            document.getElementById('new-list-price').value = state.newListPrice ? formatNum(state.newListPrice) : '';
+            document.getElementById('new-base-price').value = state.newBasePrice ? formatNum(state.newBasePrice) : '';
+            document.getElementById('new-option-price').value = state.newOptionPrice ? formatNum(state.newOptionPrice) : '';
+            document.getElementById('new-color-price').value = state.newColorPrice ? formatNum(state.newColorPrice) : '';
+            document.getElementById('new-delivery-fee').value = state.newDeliveryFee ? formatNum(state.newDeliveryFee) : '';
             document.getElementById('emp-discount-rate').value = state.empDiscountRate;
             document.getElementById('emp-discount-amount').value = state.empDiscountAmount ? formatNum(state.empDiscountAmount) : '';
+            document.getElementById('new-tax-reduction').value = state.newTaxReduction ? formatNum(state.newTaxReduction) : '';
+            document.getElementById('new-tax-reduction-memo').value = state.newTaxReductionMemo || '';
+            document.getElementById('ev-gov').value = state.evGov ? formatNum(state.evGov) : '';
+            document.getElementById('ev-local').value = state.evLocal ? formatNum(state.evLocal) : '';
+            document.getElementById('ev-etc').value = state.evEtc ? formatNum(state.evEtc) : '';
             document.getElementById('reg-tax-rate').value = state.regTaxRate;
-            document.getElementById('new-extra-cost').value = state.newExtraCost ? formatNum(state.newExtraCost) : '';
+            document.getElementById('fee-bond').value = formatNum(state.feeBond);
+            document.getElementById('fee-plate').value = formatNum(state.feePlate);
+            document.getElementById('fee-stamp').value = formatNum(state.feeStamp);
+            document.getElementById('fee-ins').value = formatNum(state.feeIns);
+            document.getElementById('fee-agency').value = formatNum(state.feeAgency);
             document.getElementById('toggle-health-ins').checked = state.includeHealthIns;
             document.getElementById('custom-combined-rate').value = state.customCombinedRate;
 
@@ -697,6 +880,12 @@
          * 이벤트 바인딩
          */
         document.addEventListener('DOMContentLoaded', () => {
+            const getListPrice = () => state.newBasePrice + state.newOptionPrice + state.newColorPrice;
+            const updateDiscountFromRate = () => {
+                state.empDiscountAmount = Math.round(getListPrice() * (state.empDiscountRate / 100));
+                document.getElementById('emp-discount-amount').value = state.empDiscountAmount ? formatNum(state.empDiscountAmount) : '';
+            };
+
             // 중고차 제외 토글
             document.getElementById('toggle-exclude-used').addEventListener('change', (e) => {
                 state.excludeUsed = e.target.checked;
@@ -715,35 +904,72 @@
                 calculateAndRender();
             });
 
-            // 신차 정상가 입력 -> 할인율 기준 할인액 자동 갱신
-            document.getElementById('new-list-price').addEventListener('input', (e) => {
-                state.newListPrice = parseNum(e.target.value);
-                e.target.value = state.newListPrice ? formatNum(state.newListPrice) : '';
-                state.empDiscountAmount = Math.round(state.newListPrice * (state.empDiscountRate / 100));
-                document.getElementById('emp-discount-amount').value = state.empDiscountAmount ? formatNum(state.empDiscountAmount) : '';
+            // ① 차량 가격 세부 입력 -> 할인액 자동 갱신
+            ['new-base-price', 'new-option-price', 'new-color-price'].forEach(id => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    const key = id === 'new-base-price' ? 'newBasePrice' : (id === 'new-option-price' ? 'newOptionPrice' : 'newColorPrice');
+                    state[key] = parseNum(e.target.value);
+                    e.target.value = state[key] ? formatNum(state[key]) : '';
+                    updateDiscountFromRate();
+                    calculateAndRender();
+                });
+            });
+
+            // ② 탁송료
+            document.getElementById('new-delivery-fee').addEventListener('input', (e) => {
+                state.newDeliveryFee = parseNum(e.target.value);
+                e.target.value = state.newDeliveryFee ? formatNum(state.newDeliveryFee) : '';
                 calculateAndRender();
             });
 
-            // 임직원 할인율(%) 입력 -> 할인액 자동 계산
+            // ③ 임직원 할인율(%) 입력 -> 할인액 자동 계산
             document.getElementById('emp-discount-rate').addEventListener('input', (e) => {
                 let rate = parseFloat(e.target.value);
                 if (isNaN(rate) || rate < 0) rate = 0;
                 if (rate > 100) rate = 100;
                 state.empDiscountRate = rate;
-                state.empDiscountAmount = Math.round(state.newListPrice * (rate / 100));
-                document.getElementById('emp-discount-amount').value = state.empDiscountAmount ? formatNum(state.empDiscountAmount) : '';
+                updateDiscountFromRate();
                 calculateAndRender();
             });
 
-            // 임직원 할인액 직접 입력 -> 할인율(%) 역산
+            // ③ 임직원 할인액 직접 입력 -> 할인율(%) 역산
             document.getElementById('emp-discount-amount').addEventListener('input', (e) => {
                 state.empDiscountAmount = parseNum(e.target.value);
                 e.target.value = state.empDiscountAmount ? formatNum(state.empDiscountAmount) : '';
-                if (state.newListPrice > 0) {
-                    state.empDiscountRate = +((state.empDiscountAmount / state.newListPrice) * 100).toFixed(2);
+                const lp = getListPrice();
+                if (lp > 0) {
+                    state.empDiscountRate = +((state.empDiscountAmount / lp) * 100).toFixed(2);
                     document.getElementById('emp-discount-rate').value = state.empDiscountRate;
                 }
                 calculateAndRender();
+            });
+
+            // ④ 감면 금액 입력 & 프리셋 & 메모
+            document.getElementById('new-tax-reduction').addEventListener('input', (e) => {
+                state.newTaxReduction = parseNum(e.target.value);
+                e.target.value = state.newTaxReduction ? formatNum(state.newTaxReduction) : '';
+                syncButtonStyles();
+                calculateAndRender();
+            });
+            document.getElementById('new-tax-reduction-memo').addEventListener('input', (e) => {
+                state.newTaxReductionMemo = e.target.value;
+            });
+            document.querySelectorAll('.reduction-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.newTaxReduction = parseInt(btn.dataset.amount, 10);
+                    document.getElementById('new-tax-reduction').value = state.newTaxReduction ? formatNum(state.newTaxReduction) : '';
+                    syncButtonStyles();
+                    calculateAndRender();
+                });
+            });
+
+            // ⑤ EV 보조금
+            [['ev-gov', 'evGov'], ['ev-local', 'evLocal'], ['ev-etc', 'evEtc']].forEach(([id, key]) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    state[key] = parseNum(e.target.value);
+                    e.target.value = state[key] ? formatNum(state[key]) : '';
+                    calculateAndRender();
+                });
             });
 
             // 취등록세 계산 기준 토글
@@ -775,11 +1001,13 @@
                 calculateAndRender();
             });
 
-            // 부대비용
-            document.getElementById('new-extra-cost').addEventListener('input', (e) => {
-                state.newExtraCost = parseNum(e.target.value);
-                e.target.value = state.newExtraCost ? formatNum(state.newExtraCost) : '';
-                calculateAndRender();
+            // ⑦ 등록/부대비용 세부 입력
+            [['fee-bond', 'feeBond'], ['fee-plate', 'feePlate'], ['fee-stamp', 'feeStamp'], ['fee-ins', 'feeIns'], ['fee-agency', 'feeAgency']].forEach(([id, key]) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    state[key] = parseNum(e.target.value);
+                    e.target.value = formatNum(state[key]);
+                    calculateAndRender();
+                });
             });
 
             // 소득세 구간 라디오
@@ -810,21 +1038,33 @@
                 calculateAndRender();
             });
 
-            // 예시 불러오기 (쏘렌토 HEV 5,301만원, 임직원 할인 30%, 취등록세 7%)
+            // 예시 불러오기 (견적서 쏘렌토 HEV)
             document.getElementById('btn-sample').addEventListener('click', () => {
-                state.excludeUsed = false;
-                state.usedSellPrice = 21000000;
-                state.usedDebt = 3000000;
-                state.newListPrice = 53010000;
+                state.excludeUsed = true;
+                state.usedSellPrice = 0;
+                state.usedDebt = 0;
+                state.newBasePrice = 47700000;
+                state.newOptionPrice = 5310000;
+                state.newColorPrice = 0;
+                state.newDeliveryFee = 0;
                 state.empDiscountRate = 30;
-                state.empDiscountAmount = Math.round(53010000 * 0.30);
+                state.empDiscountAmount = 15903000;
+                state.newTaxReduction = 1001000;
+                state.newTaxReductionMemo = '개별소비세·교육세 등 세제혜택 감면';
+                state.evGov = 0;
+                state.evLocal = 0;
+                state.evEtc = 0;
                 state.regTaxRate = 7;
-                state.regTaxBasis = 'real';
-                state.newExtraCost = 1200000;
+                state.regTaxBasis = 'real_ex_vat';
+                state.feeBond = 0;
+                state.feePlate = 43000;
+                state.feeStamp = 2000;
+                state.feeIns = 1900;
+                state.feeAgency = 0;
                 state.taxBracket = '24';
                 state.includeHealthIns = true;
                 syncAllInputs();
-                showToast('예시 값(쏘렌토 HEV)을 불러왔습니다.');
+                showToast('견적서(쏘렌토 HEV) 수치를 불러왔습니다.');
             });
 
             // 초기화
@@ -832,16 +1072,43 @@
                 state.excludeUsed = false;
                 state.usedSellPrice = 0;
                 state.usedDebt = 0;
-                state.newListPrice = 0;
+                state.newBasePrice = 0;
+                state.newOptionPrice = 0;
+                state.newColorPrice = 0;
+                state.newDeliveryFee = 0;
                 state.empDiscountRate = 30;
                 state.empDiscountAmount = 0;
+                state.newTaxReduction = 0;
+                state.newTaxReductionMemo = '';
+                state.evGov = 0;
+                state.evLocal = 0;
+                state.evEtc = 0;
                 state.regTaxRate = 7;
-                state.regTaxBasis = 'real';
-                state.newExtraCost = 0;
+                state.regTaxBasis = 'real_ex_vat';
+                state.feeBond = 0;
+                state.feePlate = 43000;
+                state.feeStamp = 2000;
+                state.feeIns = 1900;
+                state.feeAgency = 0;
                 state.taxBracket = '24';
                 state.includeHealthIns = true;
                 syncAllInputs();
                 showToast('모든 입력 값이 초기화되었습니다.');
+            });
+
+            // HTML 다운로드
+            document.getElementById('btn-download').addEventListener('click', () => {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = '임직원_신차구매_통합정산기.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('HTML 파일이 다운로드되었습니다.');
             });
 
             // 결과 클립보드 복사 (iFrame 호환 execCommand)
@@ -850,13 +1117,16 @@
                 if (!s) return;
                 const text = [
                     `[임직원 신차 구매 통합 정산 결과]`,
-                    `- 모드: ${s.excludeUsed ? '신차만 계산 (중고차 제외)' : '중고차 매각 포함 통합 정산'}`,
-                    `- 신차 정상가: ${formatWon(s.newListPrice)}`,
-                    `- 임직원 할인(${s.empDiscountRate}%): -${formatWon(s.empDiscountAmount)}`,
-                    `- 실 구매 차값: ${formatWon(s.realPrice)}`,
-                    `- 취등록세(${s.regTaxBasis === 'real' ? '실 구매 차값' : '정상가'} 기준 ${s.regTaxRate}%): ${formatWon(s.regTaxAmount)}`,
-                    `- 부대비용: ${formatWon(s.newExtraCost)}`,
-                    `- 신차 총 구매비용: ${formatWon(s.newTotalCost)}`,
+                    `- 모드: ${s.excludeUsed ? '신차 단독 (중고차 제외)' : '중고차 매각 포함 통합 정산'}`,
+                    `- ① 차량 가격: ${formatWon(s.listPrice)}`,
+                    `- ② 탁송료: ${formatWon(s.newDeliveryFee)}`,
+                    `- ③ 임직원 할인(${s.empDiscountRate}%): -${formatWon(s.empDiscountAmount)}`,
+                    `- ④ 감면${s.newTaxReductionMemo ? `(${s.newTaxReductionMemo})` : ''}: -${formatWon(s.newTaxReduction)}`,
+                    `- ⑤ EV 보조금: -${formatWon(s.evTotal)}`,
+                    `- ⑥ 결제 금액(인도금): ${formatWon(s.realPrice)}`,
+                    `- 취등록세(${s.basisLabel} ${s.regTaxRate}%): ${formatWon(s.regTaxAmount)}`,
+                    `- 등록/부대비용: ${formatWon(s.extraCost)} (합계 ⑦: ${formatWon(s.regAndExtraTotal)})`,
+                    `- 초기 납부 금액(⑥+⑦): ${formatWon(s.newTotalCost)}`,
                     `------------------------------`,
                     `- 비과세 한도: ${formatWon(s.exemptLimit)}`,
                     `- 과세대상 초과 할인액: ${formatWon(s.taxableIncome)}`,
